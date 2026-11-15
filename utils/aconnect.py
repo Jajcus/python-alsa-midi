@@ -8,15 +8,8 @@ import shutil
 import sys
 import textwrap
 
-from alsa_midi import SequencerClient,      \
-    Address,              \
-    ALSAError,            \
-    ClientInfo,           \
-    ClientType,           \
-    PortCaps,             \
-    PortInfo,             \
-    PortType,             \
-    SubscriptionQueryType
+from alsa_midi import (Address, ALSAError, ClientInfo, ClientType, PortCaps, PortInfo, PortType,
+                       SequencerClient, StateError, SubscriptionQueryType)
 
 program_name: str = __name__
 aconnect:     SequencerClient
@@ -155,9 +148,9 @@ def print_client(client:       ClientInfo,
     num_connections = 0
     if ports and client_id in ports:
         for port in ports[client_id]:
-            if inputs_only and (port.capability & PortCaps.WRITE != PortCaps.WRITE): # sic
+            if inputs_only and (port.capability & PortCaps.WRITE != PortCaps.WRITE):  # sic
                 continue
-            if outputs_only and (port.capability & PortCaps.READ != PortCaps.READ): # sic
+            if outputs_only and (port.capability & PortCaps.READ != PortCaps.READ):  # sic
                 continue
             port_str = (f"  {port.port_id:>3}: "
                         f"{port.name!r:<{max_name_len+3}} "
@@ -284,12 +277,15 @@ def print_clients(
             client = clients[client_id]
         except KeyError:
             raise Exception(f"No client with ID {client_id}")
+
         if client.type == ClientType.KERNEL and not kernel_clients:
             continue
         if 'PipeWire' in client.name and not pipewire_clients:
             continue
+
         displayed_clients.append(client_id)
         client_type_name = "" if client.type is None else client.type.name
+
         if len(client_type_name) > max_type_len:
             max_type_len = len(client_type_name)
         if clients_only:
@@ -333,12 +329,12 @@ def connect(clients_ports:  list[str],
 
     try:
         source_addr = aconnect.resolve_address(source)
-    except Exception:
+    except (TypeError, FileNotFoundError, ValueError):
         raise ALSAError(f"Bad or non-existent sender '{source}'", errno.ENOENT)
 
     try:
         sink_addr = aconnect.resolve_address(sink)
-    except Exception:
+    except (TypeError, FileNotFoundError, ValueError):
         raise ALSAError(f"Bad or non-existent receiver '{sink}'",
                         errno.ENOENT)
 
@@ -349,7 +345,7 @@ def connect(clients_ports:  list[str],
                                 exclusive=exclusive,
                                 time_update=time_update,
                                 time_real=time_real)
-    except Exception:
+    except (ALSAError, ValueError, StateError, TypeError):
         raise ALSAError(f"Can't connect {source}({source_addr}) -> "
                         f"{sink}({sink_addr}) (not output->input? "
                         "already connected?)",
@@ -387,13 +383,18 @@ def remove_connection(source: str | Address,
 
     try:
         source_addr = aconnect.resolve_address(source)
+    except (TypeError, FileNotFoundError, ValueError):
+        raise ALSAError(f"Bad or non-existent sender '{source}'", errno.ENOENT)
+
+    try:
         sink_addr = aconnect.resolve_address(sink)
-    except Exception:
-        raise ALSAError("Bad or non-existent source and/or sink", errno.EINVAL)
+    except (TypeError, FileNotFoundError, ValueError):
+        raise ALSAError(f"Bad or non-existent receiver '{sink}'",
+                        errno.ENOENT)
 
     try:
         aconnect.unsubscribe_port(source_addr, sink_addr)
-    except Exception:
+    except (ALSAError, ValueError, StateError, TypeError):
         raise ALSAError(f"Can't disconnect {source}->{sink} "
                         f"(not connected? or reversed {sink}->"
                         f"{source}?)",
@@ -410,7 +411,7 @@ def remove_port_connections(client_port: str,
 
     try:
         address = aconnect.resolve_address(client_port)
-    except Exception:
+    except (TypeError, FileNotFoundError, ValueError):
         raise ALSAError(f"Bad or non-existent client:port '{client_port}'",
                         errno.EINVAL)
 

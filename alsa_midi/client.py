@@ -1439,7 +1439,6 @@ class SequencerClientBase:
             client_id = int(client_name)
         else:
             client_id = None
-
         best_client = None
         if client_id is None:
             for port_info in ports:
