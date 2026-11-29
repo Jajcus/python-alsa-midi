@@ -12,10 +12,10 @@ from alsa_midi import (Address, ALSAError, ClientInfo, ClientType, PortCaps, Por
                        SequencerClient, StateError, SubscriptionQueryType)
 
 program_name: str = __name__
-aconnect:     SequencerClient
+aconnect:     SequencerClient | None = None
 clients:      dict[int,      ClientInfo] = {}  # client_id: CLientInfo
 ports:        dict[int, list[PortInfo]] = {}  # client_id: [PortInfos]
-indenter:     textwrap.TextWrapper
+indenter:     textwrap.TextWrapper | None = None
 
 
 def direction(raw: PortCaps) -> str:
@@ -632,6 +632,7 @@ if __name__ == '__main__':
                         help="Clients or client:ports")
 
     try:
+        global program_name
         program_name = os.path.basename(sys.argv[0])
         opts = parser.parse_args()
 
