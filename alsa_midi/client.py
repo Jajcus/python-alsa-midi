@@ -1155,6 +1155,10 @@ class SequencerClientBase:
             if client_id == 0 and not include_system:
                 continue
 
+            client_type = alsa.snd_seq_client_info_get_type(client_ainfo)
+            if client_type & alsa.SND_SEQ_KERNEL_CLIENT and not include_kernel:
+                continue
+
             client_name = alsa.snd_seq_client_info_get_name(client_ainfo)
             client_name = ffi.string(client_name).decode()
 
@@ -1162,10 +1166,6 @@ class SequencerClientBase:
                 continue
 
             client_info = ClientInfo._from_alsa(client_ainfo)
-
-            if client_info.type == ClientType.KERNEL and not include_kernel:
-                continue
-
             result.append(client_info)
 
         return result
