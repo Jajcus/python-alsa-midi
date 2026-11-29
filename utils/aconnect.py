@@ -557,7 +557,7 @@ def remove_all_connections(no_safety: bool) -> None:
         remove_client_connections(client.client_id, no_safety=True)
 
 
-if __name__ == '__main__':
+def main():
     DESCRIPTION = """List, connect, disconnect ALSA ports.
                   Specify 'client:port' or 'client.port' by numeric IDs or
                   names, or 'client' for no port or implicit port 0. List
@@ -631,38 +631,41 @@ if __name__ == '__main__':
                         metavar="CLIENT[:PORT] ...",
                         help="Clients or client:ports")
 
+    global program_name
+    program_name = os.path.basename(sys.argv[0])
+    opts = parser.parse_args()
+
+    if opts.DISCONNECT:
+        opts.disconnect = True
+    if opts.all:
+        opts.kernel = True
+        opts.pipewire = True
+
+    init(opts.width)
+
+    if opts.disconnect:
+        disconnect(opts.addresses, opts.DISCONNECT)
+    elif len(opts.addresses) == 2 and not opts.list:
+        connect(opts.addresses,
+                opts.exclusive,
+                opts.real,
+                opts.update,
+                opts.queue)
+    else:
+        print_clients(opts.addresses,
+                      opts.clients,
+                      opts.kernel,
+                      opts.pipewire,
+                      opts.inputs,
+                      opts.outputs,
+                      opts.full)
+
+
+if __name__ == '__main__':
     try:
-        global program_name
-        program_name = os.path.basename(sys.argv[0])
-        opts = parser.parse_args()
-
-        if opts.DISCONNECT:
-            opts.disconnect = True
-        if opts.all:
-            opts.kernel = True
-            opts.pipewire = True
-
-        init(opts.width)
-
-        if opts.disconnect:
-            disconnect(opts.addresses, opts.DISCONNECT)
-        elif len(opts.addresses) == 2 and not opts.list:
-            connect(opts.addresses,
-                    opts.exclusive,
-                    opts.real,
-                    opts.update,
-                    opts.queue)
-        else:
-            print_clients(opts.addresses,
-                          opts.clients,
-                          opts.kernel,
-                          opts.pipewire,
-                          opts.inputs,
-                          opts.outputs,
-                          opts.full)
+        main()
     except Exception as e:
         sys.stderr.write(f"{program_name}: {e}\n")
         sys.stderr.write(f"'{program_name} -h' for help and options\n")
         sys.exit(1)
-
     sys.exit(0)

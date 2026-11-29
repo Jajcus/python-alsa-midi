@@ -1,6 +1,45 @@
 [build-system]
-requires = ["setuptools>=45", "wheel", "setuptools_scm>=6.2", "cffi"]
+requires = ["setuptools>=45", "wheel", "setuptools_scm>=6.2", "cffi>=1.16.0"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "alsa-midi"
+description = "Python interface for ALSA MIDI sequencer"
+readme = { file = "README.rst", content-type = "text/x-rst" }
+license = { text = "MIT" }
+keywords = ["ALSA", "MIDI", "sequencer"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Multimedia :: Sound/Audio :: MIDI",
+]
+requires-python = ">=3.10"
+dependencies = ["cffi>=1.16.0"]
+dynamic = ["version"]
+
+[project.urls]
+GitHub = "https://github.com/Jajcus/python-alsa-midi/"
+Documentation = "https://python-alsa-midi.readthedocs.io/"
+
+[project.scripts]
+aconnect-py = "alsa_midi.utils.aconnect:main"
+
+[tool.setuptools]
+zip-safe = false
+# cffi_modules = ["alsa_midi/_ffi_defs.py:ffi"]
+
+[tool.setuptools.package-dir]
+alsa_midi = "alsa_midi"
+"alsa_midi.utils" = "utils"
 
 [tool.setuptools_scm]
 
