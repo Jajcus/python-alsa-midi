@@ -1127,9 +1127,11 @@ class SequencerClientBase:
                      include_kernel: bool = True,
                      include_midi_through: bool = True,
                      ) -> list[ClientInfo]:
-        """More friendly interface to list available clients..
+        """More friendly interface to list available clients.
+
         :param include_system: include system clients
-        :param include_midi_through: include 'midi through' ports
+        :param include_kernel: include kernel clients
+        :param include_midi_through: include 'Midi Through' client
 
         :return: list of client information
         """
