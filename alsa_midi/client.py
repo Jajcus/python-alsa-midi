@@ -1124,7 +1124,7 @@ class SequencerClientBase:
 
     def list_clients(self, *,
                      include_system: bool = False,
-                     include_kernel: bool = False,
+                     include_kernel: bool = True,
                      include_midi_through: bool = True,
                      ) -> list[ClientInfo]:
         """More friendly interface to list available clients..
@@ -1173,7 +1173,7 @@ class SequencerClientBase:
                    output: bool = None,
                    type: PortType = PortType.MIDI_GENERIC,
                    include_system: bool = False,
-                   include_kernel: bool = False,
+                   include_kernel: bool = True,
                    include_midi_through: bool = True,
                    include_no_export: bool = True,
                    only_connectable: bool = True,
